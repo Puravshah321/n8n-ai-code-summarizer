@@ -1,0 +1,465 @@
+{
+  "name": "Code Summarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### STEPS\n\n1.read the code related mail-> trigger\n2.summarize the code using llm\n3.generate comments for code\n4.step 2 and 3 to done parrallel\n5.send output to me as mail\n",
+        "height": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        -160
+      ],
+      "typeVersion": 1,
+      "id": "fac02a0a-5b89-44bd-bcb8-fb0721d6b479",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "sendTo": "puravshah73@gmail.com",
+        "subject": "Code summary and comments",
+        "message": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        48
+      ],
+      "id": "ac0b98cb-73dc-4487-990b-337e38620688",
+      "name": "Send a message",
+      "webhookId": "50e41036-ee1e-4423-b799-19e24bc54018",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "taMgkSWRip0cy1jR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "sender": "puravshah73@gmail.com"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "f1da5329-05da-411a-9bd9-f79add95050d",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "taMgkSWRip0cy1jR",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the code below:\nCode:\n{{ $json.text }}\n\ngenerate comments for the code so that i can understand what each line of code does.\n\nNote: Do not modify the existing code lines at all.Just add the comments wherever needed.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a helpful assistant and know how to write code in python. you can help me  to understand the code by adding comments in it."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        80,
+        -128
+      ],
+      "id": "f15d574d-4c93-44aa-8514-0f4e025a215f",
+      "name": "Comments_addition"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        96,
+        32
+      ],
+      "id": "12c9e53b-afdc-42b8-b1fa-1beed5856c99",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "30qo7zJIJdaYju8v",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        112,
+        368
+      ],
+      "id": "bd2b0423-25d0-4c94-8d06-a1d59a7e9017",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "30qo7zJIJdaYju8v",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        48
+      ],
+      "id": "44f8fbfe-8f27-4755-9fc4-c2fa3e6d9452",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        592,
+        48
+      ],
+      "id": "405d416e-2f2e-4b80-ae4f-1d8de6e49997",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Given the Code below \nCode:\n{{ $json.text }}\n\nGenerate a summary of what this code does in very simple language. Do note that the summary should contain all the important details in the code so that I know what the code is about at a quick glance.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert in Python code. You can summarize code in simple language and cover important details in a summary."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        32,
+        208
+      ],
+      "id": "cf26248b-09a1-4490-ba33-577c5f93ec6c",
+      "name": "code _summary"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b9f12eb8-800c-4cad-b2e0-2418ff3edaff",
+              "name": "Message",
+              "value": "=Code with Comments: \n{{ $json.text[0] }}\n\nCode with Summary:\n{{ $json.text[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        48
+      ],
+      "id": "86b7040b-f5df-4222-bcc1-c83f98eea3c0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the message into html format include proper code blocks and spacing wherever necessary. the code block should have syntax highlighting for specific language used in the code \n\nMessage:\n{{ $json.Message }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "you can convert any message into html format that can be sent on mail to user"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        960,
+        48
+      ],
+      "id": "1be580c5-d5c1-43bf-b728-4d4dc3c058ee",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        960,
+        224
+      ],
+      "id": "b6e83fe6-8be2-48f4-b0d0-24c8ba02efa2",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "30qo7zJIJdaYju8v",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "id": "19c5b4efd9db1c62",
+          "threadId": "19c5b4e8283172fc",
+          "labelIds": [
+            "UNREAD",
+            "IMPORTANT",
+            "SENT",
+            "INBOX"
+          ],
+          "sizeEstimate": 3150,
+          "headers": {
+            "mime-version": "MIME-Version: 1.0",
+            "date": "Date: Sat, 14 Feb 2026 14:10:28 +0530",
+            "message-id": "Message-ID: <CAEM5CQ-tFOFAqYSvrJCA_Xa0EVhPKpfGr=jR4w-b+niivsYOyA@mail.gmail.com>",
+            "subject": "Subject: RF code",
+            "from": "From: Purav Shah <puravshah73@gmail.com>",
+            "to": "To: Purav Shah <puravshah73@gmail.com>",
+            "content-type": "Content-Type: multipart/alternative; boundary=\"0000000000008dfbe4064ac4aca5\""
+          },
+          "html": "<div dir=\"ltr\">import numpy as np<br>import pandas as pd<br>from sklearn.datasets import load_breast_cancer<br>from sklearn.model_selection import train_test_split<br>from sklearn.preprocessing import StandardScaler<br>from sklearn.ensemble import RandomForestClassifier<br>from sklearn.metrics import accuracy_score, classification_report, confusion_matrix<br>import joblib<br><br>data = load_breast_cancer()<br><br>X = pd.DataFrame(data.data, columns=data.feature_names)<br>y = pd.Series(data.target)<br><br>X_train, X_test, y_train, y_test = train_test_split(<br>    X, y,<br>    test_size=0.2,<br>    random_state=42,<br>    stratify=y<br>)<br><br>scaler = StandardScaler()<br><br>X_train_scaled = scaler.fit_transform(X_train)<br>X_test_scaled = scaler.transform(X_test)<br><br>model = RandomForestClassifier(<br>    n_estimators=100,<br>    max_depth=None,<br>    random_state=42<br>)<br><br>model.fit(X_train_scaled, y_train)<br><br>y_pred = model.predict(X_test_scaled)<br><br>accuracy = accuracy_score(y_test, y_pred)<br><br>print(&quot;Accuracy:&quot;, accuracy)<br>print(classification_report(y_test, y_pred))<br>print(confusion_matrix(y_test, y_pred))<br><br>joblib.dump(model, &quot;breast_cancer_rf_model.pkl&quot;)<br>joblib.dump(scaler, &quot;scaler.pkl&quot;)<br></div>\n",
+          "text": "import numpy as np\nimport pandas as pd\nfrom sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.metrics import accuracy_score, classification_report,\nconfusion_matrix\nimport joblib\n\ndata = load_breast_cancer()\n\nX = pd.DataFrame(data.data, columns=data.feature_names)\ny = pd.Series(data.target)\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y,\n    test_size=0.2,\n    random_state=42,\n    stratify=y\n)\n\nscaler = StandardScaler()\n\nX_train_scaled = scaler.fit_transform(X_train)\nX_test_scaled = scaler.transform(X_test)\n\nmodel = RandomForestClassifier(\n    n_estimators=100,\n    max_depth=None,\n    random_state=42\n)\n\nmodel.fit(X_train_scaled, y_train)\n\ny_pred = model.predict(X_test_scaled)\n\naccuracy = accuracy_score(y_test, y_pred)\n\nprint(\"Accuracy:\", accuracy)\nprint(classification_report(y_test, y_pred))\nprint(confusion_matrix(y_test, y_pred))\n\njoblib.dump(model, \"breast_cancer_rf_model.pkl\")\njoblib.dump(scaler, \"scaler.pkl\")\n",
+          "textAsHtml": "<p>import numpy as np<br/>import pandas as pd<br/>from sklearn.datasets import load_breast_cancer<br/>from sklearn.model_selection import train_test_split<br/>from sklearn.preprocessing import StandardScaler<br/>from sklearn.ensemble import RandomForestClassifier<br/>from sklearn.metrics import accuracy_score, classification_report,<br/>confusion_matrix<br/>import joblib</p><p>data = load_breast_cancer()</p><p>X = pd.DataFrame(<a href=\"http://data.data\">data.data</a>, columns=data.feature_names)<br/>y = pd.Series(<a href=\"http://data.target\">data.target</a>)</p><p>X_train, X_test, y_train, y_test = train_test_split(<br/>    X, y,<br/>    test_size=0.2,<br/>    random_state=42,<br/>    stratify=y<br/>)</p><p>scaler = StandardScaler()</p><p>X_train_scaled = scaler.fit_transform(X_train)<br/>X_test_scaled = scaler.transform(X_test)</p><p>model = RandomForestClassifier(<br/>    n_estimators=100,<br/>    max_depth=None,<br/>    random_state=42<br/>)</p><p><a href=\"http://model.fit\">model.fit</a>(X_train_scaled, y_train)</p><p>y_pred = model.predict(X_test_scaled)</p><p>accuracy = accuracy_score(y_test, y_pred)</p><p>print(&quot;Accuracy:&quot;, accuracy)<br/>print(classification_report(y_test, y_pred))<br/>print(confusion_matrix(y_test, y_pred))</p><p>joblib.dump(model, &quot;breast_cancer_rf_model.pkl&quot;)<br/>joblib.dump(scaler, &quot;scaler.pkl&quot;)</p>",
+          "subject": "RF code",
+          "date": "2026-02-14T08:40:28.000Z",
+          "to": {
+            "value": [
+              {
+                "address": "puravshah73@gmail.com",
+                "name": "Purav Shah"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Purav Shah</span> &lt;<a href=\"mailto:puravshah73@gmail.com\" class=\"mp_address_email\">puravshah73@gmail.com</a>&gt;</span>",
+            "text": "\"Purav Shah\" <puravshah73@gmail.com>"
+          },
+          "from": {
+            "value": [
+              {
+                "address": "puravshah73@gmail.com",
+                "name": "Purav Shah"
+              }
+            ],
+            "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Purav Shah</span> &lt;<a href=\"mailto:puravshah73@gmail.com\" class=\"mp_address_email\">puravshah73@gmail.com</a>&gt;</span>",
+            "text": "\"Purav Shah\" <puravshah73@gmail.com>"
+          },
+          "messageId": "<CAEM5CQ-tFOFAqYSvrJCA_Xa0EVhPKpfGr=jR4w-b+niivsYOyA@mail.gmail.com>"
+        }
+      }
+    ],
+    "Merge": [
+      {
+        "json": {
+          "text": "```python\nimport numpy as np # Import the NumPy library, which provides support for large, multi-dimensional arrays and matrices, along with a collection of high-level mathematical functions.\nimport pandas as pd # Import the Pandas library, widely used for data manipulation and analysis, offering data structures like DataFrames and Series.\nfrom sklearn.datasets import load_breast_cancer # Import the load_breast_cancer function from scikit-learn, used to load the breast cancer dataset.\nfrom sklearn.model_selection import train_test_split # Import train_test_split from scikit-learn, a utility to split arrays or matrices into random train and test subsets.\nfrom sklearn.preprocessing import StandardScaler # Import StandardScaler from scikit-learn, used for standardizing features by removing the mean and scaling to unit variance.\nfrom sklearn.ensemble import RandomForestClassifier # Import RandomForestClassifier from scikit-learn, an ensemble learning method for classification tasks.\nfrom sklearn.metrics import accuracy_score, classification_report, confusion_matrix # Import various metrics from scikit-learn to evaluate model performance: accuracy_score, classification_report, and confusion_matrix.\nimport joblib # Import the joblib library, used for efficiently saving and loading Python objects, especially useful for scikit-learn models.\n\ndata = load_breast_cancer() # Load the breast cancer dataset into the 'data' variable. This dataset is a dictionary-like object.\n\nX = pd.DataFrame(data.data, columns=data.feature_names) # Create a Pandas DataFrame 'X' using the features (input data) from the dataset.\n                                                    # The column names are taken from data.feature_names.\ny = pd.Series(data.target) # Create a Pandas Series 'y' using the target variable (labels) from the dataset.\n\nX_train, X_test, y_train, y_test = train_test_split( # Split the dataset into training and testing sets for both features (X) and target (y).\n    X, y, # The features (X) and target (y) to be split.\n    test_size=0.2, # Specify that 20% of the data will be used for testing, and 80% for training.\n    random_state=42, # Set a seed for reproducibility; ensures the same split every time the code is run.\n    stratify=y # Ensure that the proportion of target classes is maintained in both the training and testing sets.\n)\n\nscaler = StandardScaler() # Initialize the StandardScaler object. This scaler will transform features to have zero mean and unit variance.\n\nX_train_scaled = scaler.fit_transform(X_train) # Fit the StandardScaler to the training data (calculates mean and standard deviation)\n                                            # and then transforms the training data using these calculated parameters.\nX_test_scaled = scaler.transform(X_test) # Transform the test data using the *same* parameters (mean and standard deviation) learned from the training data.\n                                        # It's crucial not to fit the scaler on test data to avoid data leakage.\n\nmodel = RandomForestClassifier( # Initialize the RandomForestClassifier model.\n    n_estimators=100, # Set the number of trees in the forest to 100.\n    max_depth=None, # Allow trees to expand until all leaves are pure or until all leaves contain less than min_samples_split samples.\n    random_state=42 # Set a seed for reproducibility of the random forest's internal processes.\n)\n\nmodel.fit(X_train_scaled, y_train) # Train the RandomForestClassifier model using the scaled training features and training target labels.\n\ny_pred = model.predict(X_test_scaled) # Make predictions on the scaled test features using the trained model.\n\naccuracy = accuracy_score(y_test, y_pred) # Calculate the accuracy of the model by comparing the actual test labels with the predicted labels.\n\nprint(\"Accuracy:\", accuracy) # Print the calculated accuracy score.\nprint(classification_report(y_test, y_pred)) # Print a detailed classification report, including precision, recall, f1-score, and support for each class.\nprint(confusion_matrix(y_test, y_pred)) # Print the confusion matrix, showing the counts of true positives, true negatives, false positives, and false negatives.\n\njoblib.dump(model, \"breast_cancer_rf_model.pkl\") # Save the trained RandomForestClassifier model to a file named \"breast_cancer_rf_model.pkl\" using joblib.\n                                                # This allows the model to be loaded and used later without retraining.\njoblib.dump(scaler, \"scaler.pkl\") # Save the fitted StandardScaler object to a file named \"scaler.pkl\".\n                                # It's important to save the scaler to ensure any new data is transformed consistently before making predictions.\n```"
+        }
+      },
+      {
+        "json": {
+          "text": "This Python code performs the following steps to build and evaluate a machine learning model for breast cancer prediction:\n\n1.  **Loads Data**: It starts by loading the well-known Breast Cancer dataset, which contains various measurements (features) and a diagnosis (target: benign or malignant).\n2.  **Splits Data**: The data is then divided into two parts: 80% for **training** the model (learning patterns) and 20% for **testing** its performance on unseen data. This split ensures fairness and the ability to evaluate how well the model generalizes.\n3.  **Scales Data**: All the numerical measurements (features) are adjusted using a `StandardScaler`. This is like \"normalizing\" the numbers so that features with larger values don't unfairly dominate the learning process compared to features with smaller values.\n4.  **Trains Model**: A `Random Forest Classifier` model is chosen, which is a powerful type of model that uses many \"decision trees\" to make predictions. This model is trained using the scaled training data.\n5.  **Evaluates Model**: After training, the model makes predictions on the scaled test data. Its performance is then measured using:\n    *   **Accuracy**: The percentage of correct predictions.\n    *   **Classification Report**: Detailed statistics like precision and recall for each diagnosis type.\n    *   **Confusion Matrix**: A table showing exactly how many predictions were correct for each diagnosis and how many were mistaken.\n6.  **Saves Model & Scaler**: Finally, both the trained `Random Forest model` and the `scaler` used for data preparation are saved to files (`.pkl` files). This allows them to be reused later to make predictions on new data without needing to retrain the model or re-calculate the scaling parameters."
+        }
+      }
+    ],
+    "Aggregate": [
+      {
+        "json": {
+          "text": [
+            "```python\nimport numpy as np # Import the NumPy library, which provides support for large, multi-dimensional arrays and matrices, along with a collection of high-level mathematical functions.\nimport pandas as pd # Import the Pandas library, widely used for data manipulation and analysis, offering data structures like DataFrames and Series.\nfrom sklearn.datasets import load_breast_cancer # Import the load_breast_cancer function from scikit-learn, used to load the breast cancer dataset.\nfrom sklearn.model_selection import train_test_split # Import train_test_split from scikit-learn, a utility to split arrays or matrices into random train and test subsets.\nfrom sklearn.preprocessing import StandardScaler # Import StandardScaler from scikit-learn, used for standardizing features by removing the mean and scaling to unit variance.\nfrom sklearn.ensemble import RandomForestClassifier # Import RandomForestClassifier from scikit-learn, an ensemble learning method for classification tasks.\nfrom sklearn.metrics import accuracy_score, classification_report, confusion_matrix # Import various metrics from scikit-learn to evaluate model performance: accuracy_score, classification_report, and confusion_matrix.\nimport joblib # Import the joblib library, used for efficiently saving and loading Python objects, especially useful for scikit-learn models.\n\ndata = load_breast_cancer() # Load the breast cancer dataset into the 'data' variable. This dataset is a dictionary-like object.\n\nX = pd.DataFrame(data.data, columns=data.feature_names) # Create a Pandas DataFrame 'X' using the features (input data) from the dataset.\n                                                    # The column names are taken from data.feature_names.\ny = pd.Series(data.target) # Create a Pandas Series 'y' using the target variable (labels) from the dataset.\n\nX_train, X_test, y_train, y_test = train_test_split( # Split the dataset into training and testing sets for both features (X) and target (y).\n    X, y, # The features (X) and target (y) to be split.\n    test_size=0.2, # Specify that 20% of the data will be used for testing, and 80% for training.\n    random_state=42, # Set a seed for reproducibility; ensures the same split every time the code is run.\n    stratify=y # Ensure that the proportion of target classes is maintained in both the training and testing sets.\n)\n\nscaler = StandardScaler() # Initialize the StandardScaler object. This scaler will transform features to have zero mean and unit variance.\n\nX_train_scaled = scaler.fit_transform(X_train) # Fit the StandardScaler to the training data (calculates mean and standard deviation)\n                                            # and then transforms the training data using these calculated parameters.\nX_test_scaled = scaler.transform(X_test) # Transform the test data using the *same* parameters (mean and standard deviation) learned from the training data.\n                                        # It's crucial not to fit the scaler on test data to avoid data leakage.\n\nmodel = RandomForestClassifier( # Initialize the RandomForestClassifier model.\n    n_estimators=100, # Set the number of trees in the forest to 100.\n    max_depth=None, # Allow trees to expand until all leaves are pure or until all leaves contain less than min_samples_split samples.\n    random_state=42 # Set a seed for reproducibility of the random forest's internal processes.\n)\n\nmodel.fit(X_train_scaled, y_train) # Train the RandomForestClassifier model using the scaled training features and training target labels.\n\ny_pred = model.predict(X_test_scaled) # Make predictions on the scaled test features using the trained model.\n\naccuracy = accuracy_score(y_test, y_pred) # Calculate the accuracy of the model by comparing the actual test labels with the predicted labels.\n\nprint(\"Accuracy:\", accuracy) # Print the calculated accuracy score.\nprint(classification_report(y_test, y_pred)) # Print a detailed classification report, including precision, recall, f1-score, and support for each class.\nprint(confusion_matrix(y_test, y_pred)) # Print the confusion matrix, showing the counts of true positives, true negatives, false positives, and false negatives.\n\njoblib.dump(model, \"breast_cancer_rf_model.pkl\") # Save the trained RandomForestClassifier model to a file named \"breast_cancer_rf_model.pkl\" using joblib.\n                                                # This allows the model to be loaded and used later without retraining.\njoblib.dump(scaler, \"scaler.pkl\") # Save the fitted StandardScaler object to a file named \"scaler.pkl\".\n                                # It's important to save the scaler to ensure any new data is transformed consistently before making predictions.\n```",
+            "This Python code performs the following steps to build and evaluate a machine learning model for breast cancer prediction:\n\n1.  **Loads Data**: It starts by loading the well-known Breast Cancer dataset, which contains various measurements (features) and a diagnosis (target: benign or malignant).\n2.  **Splits Data**: The data is then divided into two parts: 80% for **training** the model (learning patterns) and 20% for **testing** its performance on unseen data. This split ensures fairness and the ability to evaluate how well the model generalizes.\n3.  **Scales Data**: All the numerical measurements (features) are adjusted using a `StandardScaler`. This is like \"normalizing\" the numbers so that features with larger values don't unfairly dominate the learning process compared to features with smaller values.\n4.  **Trains Model**: A `Random Forest Classifier` model is chosen, which is a powerful type of model that uses many \"decision trees\" to make predictions. This model is trained using the scaled training data.\n5.  **Evaluates Model**: After training, the model makes predictions on the scaled test data. Its performance is then measured using:\n    *   **Accuracy**: The percentage of correct predictions.\n    *   **Classification Report**: Detailed statistics like precision and recall for each diagnosis type.\n    *   **Confusion Matrix**: A table showing exactly how many predictions were correct for each diagnosis and how many were mistaken.\n6.  **Saves Model & Scaler**: Finally, both the trained `Random Forest model` and the `scaler` used for data preparation are saved to files (`.pkl` files). This allows them to be reused later to make predictions on new data without needing to retrain the model or re-calculate the scaling parameters."
+          ]
+        }
+      }
+    ],
+    "Edit Fields": [
+      {
+        "json": {
+          "Message": "Code with Comments: \n```python\nimport numpy as np # Import the NumPy library, which provides support for large, multi-dimensional arrays and matrices, along with a collection of high-level mathematical functions.\nimport pandas as pd # Import the Pandas library, widely used for data manipulation and analysis, offering data structures like DataFrames and Series.\nfrom sklearn.datasets import load_breast_cancer # Import the load_breast_cancer function from scikit-learn, used to load the breast cancer dataset.\nfrom sklearn.model_selection import train_test_split # Import train_test_split from scikit-learn, a utility to split arrays or matrices into random train and test subsets.\nfrom sklearn.preprocessing import StandardScaler # Import StandardScaler from scikit-learn, used for standardizing features by removing the mean and scaling to unit variance.\nfrom sklearn.ensemble import RandomForestClassifier # Import RandomForestClassifier from scikit-learn, an ensemble learning method for classification tasks.\nfrom sklearn.metrics import accuracy_score, classification_report, confusion_matrix # Import various metrics from scikit-learn to evaluate model performance: accuracy_score, classification_report, and confusion_matrix.\nimport joblib # Import the joblib library, used for efficiently saving and loading Python objects, especially useful for scikit-learn models.\n\ndata = load_breast_cancer() # Load the breast cancer dataset into the 'data' variable. This dataset is a dictionary-like object.\n\nX = pd.DataFrame(data.data, columns=data.feature_names) # Create a Pandas DataFrame 'X' using the features (input data) from the dataset.\n                                                    # The column names are taken from data.feature_names.\ny = pd.Series(data.target) # Create a Pandas Series 'y' using the target variable (labels) from the dataset.\n\nX_train, X_test, y_train, y_test = train_test_split( # Split the dataset into training and testing sets for both features (X) and target (y).\n    X, y, # The features (X) and target (y) to be split.\n    test_size=0.2, # Specify that 20% of the data will be used for testing, and 80% for training.\n    random_state=42, # Set a seed for reproducibility; ensures the same split every time the code is run.\n    stratify=y # Ensure that the proportion of target classes is maintained in both the training and testing sets.\n)\n\nscaler = StandardScaler() # Initialize the StandardScaler object. This scaler will transform features to have zero mean and unit variance.\n\nX_train_scaled = scaler.fit_transform(X_train) # Fit the StandardScaler to the training data (calculates mean and standard deviation)\n                                            # and then transforms the training data using these calculated parameters.\nX_test_scaled = scaler.transform(X_test) # Transform the test data using the *same* parameters (mean and standard deviation) learned from the training data.\n                                        # It's crucial not to fit the scaler on test data to avoid data leakage.\n\nmodel = RandomForestClassifier( # Initialize the RandomForestClassifier model.\n    n_estimators=100, # Set the number of trees in the forest to 100.\n    max_depth=None, # Allow trees to expand until all leaves are pure or until all leaves contain less than min_samples_split samples.\n    random_state=42 # Set a seed for reproducibility of the random forest's internal processes.\n)\n\nmodel.fit(X_train_scaled, y_train) # Train the RandomForestClassifier model using the scaled training features and training target labels.\n\ny_pred = model.predict(X_test_scaled) # Make predictions on the scaled test features using the trained model.\n\naccuracy = accuracy_score(y_test, y_pred) # Calculate the accuracy of the model by comparing the actual test labels with the predicted labels.\n\nprint(\"Accuracy:\", accuracy) # Print the calculated accuracy score.\nprint(classification_report(y_test, y_pred)) # Print a detailed classification report, including precision, recall, f1-score, and support for each class.\nprint(confusion_matrix(y_test, y_pred)) # Print the confusion matrix, showing the counts of true positives, true negatives, false positives, and false negatives.\n\njoblib.dump(model, \"breast_cancer_rf_model.pkl\") # Save the trained RandomForestClassifier model to a file named \"breast_cancer_rf_model.pkl\" using joblib.\n                                                # This allows the model to be loaded and used later without retraining.\njoblib.dump(scaler, \"scaler.pkl\") # Save the fitted StandardScaler object to a file named \"scaler.pkl\".\n                                # It's important to save the scaler to ensure any new data is transformed consistently before making predictions.\n```\n\nCode with Summary:\nThis Python code performs the following steps to build and evaluate a machine learning model for breast cancer prediction:\n\n1.  **Loads Data**: It starts by loading the well-known Breast Cancer dataset, which contains various measurements (features) and a diagnosis (target: benign or malignant).\n2.  **Splits Data**: The data is then divided into two parts: 80% for **training** the model (learning patterns) and 20% for **testing** its performance on unseen data. This split ensures fairness and the ability to evaluate how well the model generalizes.\n3.  **Scales Data**: All the numerical measurements (features) are adjusted using a `StandardScaler`. This is like \"normalizing\" the numbers so that features with larger values don't unfairly dominate the learning process compared to features with smaller values.\n4.  **Trains Model**: A `Random Forest Classifier` model is chosen, which is a powerful type of model that uses many \"decision trees\" to make predictions. This model is trained using the scaled training data.\n5.  **Evaluates Model**: After training, the model makes predictions on the scaled test data. Its performance is then measured using:\n    *   **Accuracy**: The percentage of correct predictions.\n    *   **Classification Report**: Detailed statistics like precision and recall for each diagnosis type.\n    *   **Confusion Matrix**: A table showing exactly how many predictions were correct for each diagnosis and how many were mistaken.\n6.  **Saves Model & Scaler**: Finally, both the trained `Random Forest model` and the `scaler` used for data preparation are saved to files (`.pkl` files). This allows them to be reused later to make predictions on new data without needing to retrain the model or re-calculate the scaling parameters."
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Comments_addition",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "code _summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comments_addition": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Comments_addition",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "code _summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "code _summary": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "014b03e8-1086-42cb-afc4-a656d6562c26",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "91d4314c7b850648a05911c2b889c0ccabf3660e64199b4004e984d6369f0554"
+  },
+  "id": "dICJN2eNEXg1Od0X",
+  "tags": []
+}
